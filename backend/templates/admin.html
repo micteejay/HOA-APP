@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Gateway Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --panel-bg: rgba(22, 23, 30, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.06);
+            --text-color: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary-accent: linear-gradient(135deg, #818cf8, #a78bfa);
+            --primary-hover: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --secondary-accent: linear-gradient(135deg, #38bdf8, #818cf8);
+            --danger-accent: linear-gradient(135deg, #f87171, #ef4444);
+            --success-accent: linear-gradient(135deg, #34d399, #059669);
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(15, 16, 22, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 2.25rem;
+            height: 2.25rem;
+            background: var(--primary-accent);
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            color: #000;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(15, 16, 22, 0.6);
+            border: 1px solid var(--panel-border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #0f0f13;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-color);
+            border: 1px solid var(--panel-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--danger-accent);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            transform: translateY(-1px);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .status-label {
+            color: var(--text-secondary);
+        }
+
+        .status-value {
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(15, 16, 22, 0.4);
+            border: 1px solid var(--panel-border);
+            padding: 0.25rem;
+            border-radius: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-accent);
+            color: #0f0f13;
+        }
+
+        .video-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        /* Webkit Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .video-card {
+            background: rgba(15, 16, 22, 0.4);
+            border: 1px solid var(--panel-border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            display: flex;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .video-card:hover {
+            border-color: #818cf8;
+            background: rgba(15, 16, 22, 0.7);
+            transform: translateY(-1px);
+        }
+
+        .video-card.active {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2);
+            background: rgba(15, 16, 22, 0.8);
+        }
+
+        .video-thumb {
+            width: 90px;
+            height: 60px;
+            border-radius: 0.25rem;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .video-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .video-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-color);
+        }
+
+        .video-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .comments-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .no-video-selected {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .comments-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .active-video-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .active-video-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .comment-post-box {
+            display: flex;
+            gap: 0.75rem;
+            background: rgba(15, 16, 22, 0.4);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--panel-border);
+        }
+
+        .comment-avatar {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            color: #0f0f13;
+            font-size: 0.9rem;
+        }
+
+        .comment-input-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn-send {
+            align-self: flex-end;
+            width: auto;
+            min-width: 100px;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .comment-item {
+            background: rgba(15, 16, 22, 0.2);
+            border: 1px solid var(--panel-border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .comment-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .author-avatar-img {
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .author-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .comment-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .comment-body {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: var(--text-color);
+            margin-bottom: 0.75rem;
+            word-break: break-word;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+        }
+
+        .action-link {
+            color: #818cf8;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .action-link:hover {
+            color: #a78bfa;
+            text-decoration: underline;
+        }
+
+        /* Reply box inline dynamic template */
+        .reply-box-inline {
+            margin-top: 0.75rem;
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(15, 16, 22, 0.5);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid var(--panel-border);
+        }
+
+        .reply-input {
+            flex: 1;
+            background: rgba(10, 11, 16, 0.8);
+            border: 1px solid var(--panel-border);
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .reply-input:focus {
+            border-color: #818cf8;
+        }
+
+        .btn-reply-submit {
+            width: auto;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Nested replies display list */
+        .replies-list {
+            margin-top: 0.75rem;
+            padding-left: 1.5rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .reply-item {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed rgba(255, 255, 255, 0.04);
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+        }
+
+        .notifications-banner {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: 350px;
+        }
+
+        .toast {
+            background: #1f2937;
+            border-left: 4px solid #818cf8;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border-radius: 0.375rem;
+            padding: 1rem;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .toast.toast-error {
+            border-left-color: #ef4444;
+        }
+
+        .toast.toast-success {
+            border-left-color: #10b981;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-close {
+            cursor: pointer;
+            margin-left: 1rem;
+            opacity: 0.5;
+        }
+        .toast-close:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">YT</div>
+            <h1>YouTube Gateway Admin Panel</h1>
+        </div>
+        <div id="header-cache-badge" class="badge badge-success">Cache: Active</div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar config panel -->
+        <div class="sidebar">
+            <!-- Config Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>App Configuration</span>
+                </div>
+                <div class="form-group">
+                    <label for="input-channel-id">YouTube Channel ID</label>
+                    <input type="text" id="input-channel-id" class="form-input" placeholder="e.g. UC...">
+                </div>
+                <button id="btn-update-config" class="btn btn-primary" onclick="updateConfig()">
+                    Update Channel ID
+                </button>
+                <div style="margin-top: 1.25rem;">
+                    <div class="status-row">
+                        <span class="status-label">API Key Status:</span>
+                        <span id="status-api-key" class="status-value font-mono">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cache Management Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Cache System</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Cached Queries:</span>
+                    <span id="status-cache-count" class="status-value">0</span>
+                </div>
+                <div class="status-row" style="flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-top: 0.5rem;">
+                    <span class="status-label">Active Keys:</span>
+                    <div id="status-cache-keys" style="font-size: 0.75rem; color: var(--text-secondary); word-break: break-all; max-height: 80px; overflow-y: auto; width: 100%;">
+                        None
+                    </div>
+                </div>
+                <button id="btn-clear-cache" class="btn btn-danger" onclick="clearCache()" style="margin-top: 1rem;">
+                    Purge Cache Store
+                </button>
+            </div>
+
+            <!-- OAuth Credentials Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Google OAuth Gateway</span>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">Auth Status:</span>
+                    <span id="oauth-status-badge">Loading...</span>
+                </div>
+                <div id="oauth-details" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Checking credentials...
+                </div>
+                <a id="oauth-action-link" href="#" target="_blank" class="btn btn-secondary" style="display: none; text-decoration: none;">
+                    Authorize Backend
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Workspace Area -->
+        <div class="main-content">
+            <!-- Video Lists section -->
+            <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+                <div class="card-title" style="margin-bottom: 0.5rem;">
+                    <span>YouTube Channels Streams</span>
+                </div>
+                
+                <div class="tabs-header">
+                    <button id="tab-live" class="tab-btn active" onclick="switchVideoTab('live')">Live Stream</button>
+                    <button id="tab-past" class="tab-btn" onclick="switchVideoTab('past')">Past Sessions</button>
+                    <button id="tab-upcoming" class="tab-btn" onclick="switchVideoTab('upcoming')">Upcoming</button>
+                </div>
+
+                <div id="video-loading" style="text-align: center; padding: 2rem; display: none;">
+                    Loading videos...
+                </div>
+                <div id="video-list-container" class="video-list">
+                    <!-- Dynamic rendering of cards -->
+                </div>
+            </div>
+
+            <!-- Comments Mod Card -->
+            <div class="card" style="flex: 1; display: flex; flex-direction: column; min-height: 400px;">
+                <div class="card-title">
+                    <span>Live & Past Comments Moderator</span>
+                </div>
+
+                <div id="comments-unselected" class="no-video-selected">
+                    Select a video from the list above to moderate its comments thread.
+                </div>
+
+                <div id="comments-active-container" class="comments-section" style="display: none;">
+                    <div class="comments-header-row">
+                        <div class="active-video-info">
+                            <span id="active-video-type-badge" class="badge badge-warning">Video</span>
+                            <span id="active-video-title" class="active-video-title">Select video</span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                            ID: <span id="active-video-id" style="font-family: monospace;">---</span>
+                        </div>
+                    </div>
+
+                    <!-- Post New Comment Thread box -->
+                    <div class="comment-post-box">
+                        <div class="comment-avatar">AD</div>
+                        <div class="comment-input-wrap">
+                            <textarea id="input-new-comment" class="form-input" placeholder="Post a new comment thread..." rows="2" style="resize: none;"></textarea>
+                            <button id="btn-submit-comment" class="btn btn-primary btn-send" onclick="submitNewComment()">
+                                Comment
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- List of Comments thread -->
+                    <div id="comments-loading" style="text-align: center; padding: 1.5rem; display: none;">
+                        Loading comments thread...
+                    </div>
+                    <div id="comments-list" class="comment-list">
+                        <!-- Render comment elements -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Area -->
+    <div id="notifications" class="notifications-banner"></div>
+
+    <script>
+        const BACKEND_BASE = window.location.origin;
+        let activeTab = 'live'; // 'live', 'past', 'upcoming'
+        let currentVideos = [];
+        let selectedVideoId = null;
+
+        // On Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadConfig();
+            loadVideos('live');
+        });
+
+        // Toast Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('notifications');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'toast-error' : 'toast-success'}`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <span class="toast-close" onclick="this.parentElement.remove()">✕</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+
+        // Fetch server details
+        async function loadConfig() {
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/admin/config`);
+                const data = await res.json();
+                
+                document.getElementById('input-channel-id').value = data.channel_id;
+                document.getElementById('status-api-key').innerText = data.youtube_api_key;
+                
+                // Cache info
+                document.getElementById('status-cache-count').innerText = data.cache_entries_count;
+                const keysDiv = document.getElementById('status-cache-keys');
+                if (data.cache_keys && data.cache_keys.length > 0) {
+                    keysDiv.innerHTML = data.cache_keys.map(k => `<div>• ${k}</div>`).join('');
+                } else {
+                    keysDiv.innerText = 'None';
+                }
+
+                // OAuth Info
+                const oauthBadge = document.getElementById('oauth-status-badge');
+                const oauthDetails = document.getElementById('oauth-details');
+                const oauthAction = document.getElementById('oauth-action-link');
+
+                if (data.oauth_status.authenticated) {
+                    oauthBadge.className = 'badge badge-success';
+                    oauthBadge.innerText = 'Authorized';
+                    oauthDetails.innerHTML = `
+                        <div><strong>Scopes:</strong></div>
+                        <div style="max-height: 50px; overflow-y: auto; margin-top: 0.25rem;">
+                            ${data.oauth_status.scopes.map(s => s.replace('https://www.googleapis.com/auth/', '')).join('<br>')}
+                        </div>
+                    `;
+                    oauthAction.style.display = 'none';
+                } else {
+                    oauthBadge.className = 'badge badge-warning';
+                    oauthBadge.innerText = 'Unauthorized';
+                    
+                    if (!data.oauth_status.has_client_secrets) {
+                        oauthDetails.innerHTML = `
+                            <div style="color: #f87171; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.25rem;">
+                                <span>⚠️</span> <span>Missing client_secret.json</span>
+                            </div>
+                            <div style="line-height: 1.4; font-size: 0.75rem;">
+                                OAuth operations require your Google Client credentials.
+                                <br><br>
+                                <strong>How to fix:</strong>
+                                <ol style="padding-left: 1rem; margin-top: 0.25rem;">
+                                    <li>Go to the <a href="https://console.cloud.google.com/" target="_blank" style="color: #818cf8; text-decoration: underline;">Google Cloud Console</a>.</li>
+                                    <li>Create OAuth 2.0 Credentials (for Web or Desktop App).</li>
+                                    <li>Download the credentials JSON.</li>
+                                    <li>Rename it to <code>client_secret.json</code> and save it in the <code>backend/</code> folder.</li>
+                                </ol>
+                            </div>
+                        `;
+                        oauthAction.style.display = 'none'; // Hide authorization link since file is missing
+                    } else {
+                        oauthDetails.innerText = 'App lacks OAuth permissions for modifying actions (e.g. uploading/commenting as yourself).';
+                        oauthAction.href = `${BACKEND_BASE}/api/youtube/auth/login`;
+                        oauthAction.style.display = 'flex';
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load server config', err);
+                showToast('Failed to contact backend API server.', 'error');
+            }
+        }
+
+        // Clear Server Cache
+        async function clearCache() {
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/admin/cache/clear`, { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast(data.message);
+                    loadConfig();
+                } else {
+                    showToast(data.message || 'Failed to clear cache.', 'error');
+                }
+            } catch (err) {
+                showToast('API connection error during cache clear.', 'error');
+            }
+        }
+
+        // Update Channel configuration
+        async function updateConfig() {
+            const chId = document.getElementById('input-channel-id').value;
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/admin/config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channel_id: chId })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message);
+                    loadConfig();
+                    loadVideos(activeTab);
+                } else {
+                    showToast(data.detail || 'Failed to update configuration.', 'error');
+                }
+            } catch (err) {
+                showToast('API connection error during config update.', 'error');
+            }
+        }
+
+        // Switch video list tab
+        function switchVideoTab(tab) {
+            document.querySelectorAll('.tabs-header .tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            activeTab = tab;
+            loadVideos(tab);
+        }
+
+        // Fetch videos list
+        async function loadVideos(tab) {
+            const list = document.getElementById('video-list-container');
+            const loading = document.getElementById('video-loading');
+            list.innerHTML = '';
+            loading.style.display = 'block';
+
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/youtube/${tab}`);
+                if (!res.ok) {
+                    throw new Error(`Response status ${res.status}`);
+                }
+                const data = await res.json();
+                loading.style.display = 'none';
+
+                let videos = [];
+                if (tab === 'live') {
+                    videos = data.items || [];
+                } else if (tab === 'past' || tab === 'upcoming') {
+                    videos = data.items || [];
+                }
+
+                currentVideos = videos;
+
+                if (videos.length === 0) {
+                    list.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 2rem;">No ${tab} streams found.</div>`;
+                    return;
+                }
+
+                videos.forEach((video) => {
+                    // Normalize standard search list payload
+                    const vId = video.id.videoId || (video.id && typeof video.id === 'string' ? video.id : null);
+                    if (!vId) return;
+
+                    const snippet = video.snippet || {};
+                    const title = snippet.title || 'Untitled Stream';
+                    const pubDate = new Date(snippet.publishedAt).toLocaleDateString();
+                    const thumb = snippet.thumbnails?.medium?.url || snippet.thumbnails?.default?.url || '';
+
+                    const item = document.createElement('div');
+                    item.className = `video-card ${selectedVideoId === vId ? 'active' : ''}`;
+                    item.setAttribute('id', `vcard-${vId}`);
+                    item.onclick = () => selectVideo(vId, title, tab);
+                    item.innerHTML = `
+                        <img class="video-thumb" src="${thumb}" alt="thumbnail">
+                        <div class="video-details">
+                            <div class="video-title" title="${title}">${title}</div>
+                            <div class="video-date">${pubDate}</div>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            } catch (err) {
+                loading.style.display = 'none';
+                list.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #f87171; padding: 2rem;">Error: ${err.message}</div>`;
+                showToast(`Failed to load ${tab} video feed.`, 'error');
+            }
+        }
+
+        // Click a video to select it
+        function selectVideo(vId, title, type) {
+            selectedVideoId = vId;
+            
+            // Mark active card
+            document.querySelectorAll('.video-card').forEach(card => card.classList.remove('active'));
+            const activeCard = document.getElementById(`vcard-${vId}`);
+            if (activeCard) activeCard.classList.add('active');
+
+            // Hide unselected card, show active content
+            document.getElementById('comments-unselected').style.display = 'none';
+            document.getElementById('comments-active-container').style.display = 'flex';
+
+            // Set Title info
+            document.getElementById('active-video-title').innerText = title;
+            document.getElementById('active-video-id').innerText = vId;
+            
+            const typeBadge = document.getElementById('active-video-type-badge');
+            typeBadge.innerText = type.toUpperCase() + ' Video';
+            if (type === 'live') {
+                typeBadge.className = 'badge badge-danger';
+                typeBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+                typeBadge.style.color = '#ef4444';
+            } else if (type === 'past') {
+                typeBadge.className = 'badge badge-success';
+                typeBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+                typeBadge.style.color = '#10b981';
+            } else {
+                typeBadge.className = 'badge badge-warning';
+                typeBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+                typeBadge.style.color = '#f59e0b';
+            }
+
+            loadComments(vId);
+        }
+
+        // Load comments for active video
+        async function loadComments(vId) {
+            const list = document.getElementById('comments-list');
+            const loading = document.getElementById('comments-loading');
+            list.innerHTML = '';
+            loading.style.display = 'block';
+
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/youtube/comments?video_id=${vId}`);
+                loading.style.display = 'none';
+
+                if (!res.ok) {
+                    // Try to parse error
+                    const errDetail = await res.json();
+                    list.innerHTML = `
+                        <div style="text-align: center; color: #f87171; padding: 2rem;">
+                            <h4>Failed to load comments</h4>
+                            <p style="font-size: 0.8rem; margin-top: 0.5rem;">${errDetail.detail || 'Comments are disabled or API error occurred.'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const data = await res.json();
+                const items = data.items || [];
+
+                if (items.length === 0) {
+                    list.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">No comments found on this video yet. Be the first to start the thread!</div>`;
+                    return;
+                }
+
+                items.forEach(item => {
+                    const topComment = item.snippet.topLevelComment.snippet;
+                    const commentId = item.snippet.topLevelComment.id;
+                    const authorName = topComment.authorDisplayName;
+                    const authorAvatar = topComment.authorProfileImageUrl;
+                    const text = topComment.textDisplay;
+                    const pubDate = new Date(topComment.publishedAt).toLocaleString();
+
+                    const cItem = document.createElement('div');
+                    cItem.className = 'comment-item';
+                    cItem.setAttribute('id', `citem-${commentId}`);
+                    
+                    // Render Top level comment
+                    cItem.innerHTML = `
+                        <div class="comment-meta">
+                            <div class="author-info">
+                                <img class="author-avatar-img" src="${authorAvatar}" onerror="this.src='https://www.gravatar.com/avatar/0?d=mp'" alt="avatar">
+                                <span class="author-name">${authorName}</span>
+                            </div>
+                            <span class="comment-time">${pubDate}</span>
+                        </div>
+                        <div class="comment-body">${text}</div>
+                        <div class="comment-actions">
+                            <span class="action-link" onclick="toggleReplyBox('${commentId}')">Reply</span>
+                        </div>
+                        <div id="reply-form-${commentId}" style="display: none;">
+                            <!-- Inline reply input -->
+                        </div>
+                        <div id="replies-list-${commentId}" class="replies-list" style="display: none;">
+                            <!-- Nested replies -->
+                        </div>
+                    `;
+                    list.appendChild(cItem);
+
+                    // Render nested replies if they exist
+                    const repliesListDiv = document.getElementById(`replies-list-${commentId}`);
+                    if (item.replies && item.replies.comments && item.replies.comments.length > 0) {
+                        repliesListDiv.style.display = 'flex';
+                        item.replies.comments.forEach(reply => {
+                            const rSnippet = reply.snippet;
+                            const rAuthorName = rSnippet.authorDisplayName;
+                            const rAuthorAvatar = rSnippet.authorProfileImageUrl;
+                            const rText = rSnippet.textDisplay;
+                            const rPubDate = new Date(rSnippet.publishedAt).toLocaleString();
+
+                            const rItem = document.createElement('div');
+                            rItem.className = 'reply-item';
+                            rItem.innerHTML = `
+                                <div class="comment-meta">
+                                    <div class="author-info">
+                                        <img class="author-avatar-img" src="${rAuthorAvatar}" onerror="this.src='https://www.gravatar.com/avatar/0?d=mp'" alt="avatar">
+                                        <span class="author-name">${rAuthorName}</span>
+                                    </div>
+                                    <span class="comment-time">${rPubDate}</span>
+                                </div>
+                                <div class="comment-body">${rText}</div>
+                            `;
+                            repliesListDiv.appendChild(rItem);
+                        });
+                    }
+                });
+
+            } catch (err) {
+                loading.style.display = 'none';
+                list.innerHTML = `<div style="text-align: center; color: #f87171; padding: 2rem;">Error fetching comments thread.</div>`;
+            }
+        }
+
+        // Toggle Inline Reply Box
+        function toggleReplyBox(commentId) {
+            const formDiv = document.getElementById(`reply-form-${commentId}`);
+            if (formDiv.style.display === 'none') {
+                formDiv.style.display = 'block';
+                formDiv.innerHTML = `
+                    <div class="reply-box-inline">
+                        <input type="text" id="reply-input-${commentId}" class="reply-input" placeholder="Type a reply...">
+                        <button class="btn btn-primary btn-reply-submit" onclick="submitReply('${commentId}')">Send</button>
+                        <button class="btn btn-secondary btn-reply-submit" onclick="cancelReply('${commentId}')">Cancel</button>
+                    </div>
+                `;
+                document.getElementById(`reply-input-${commentId}`).focus();
+            } else {
+                formDiv.style.display = 'none';
+                formDiv.innerHTML = '';
+            }
+        }
+
+        function cancelReply(commentId) {
+            const formDiv = document.getElementById(`reply-form-${commentId}`);
+            formDiv.style.display = 'none';
+            formDiv.innerHTML = '';
+        }
+
+        // Submit comment thread to selected video
+        async function submitNewComment() {
+            const text = document.getElementById('input-new-comment').value.trim();
+            if (!text) return;
+            if (!selectedVideoId) return;
+
+            const btn = document.getElementById('btn-submit-comment');
+            btn.disabled = true;
+            btn.innerText = 'Posting...';
+
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/youtube/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_id: selectedVideoId, text: text })
+                });
+
+                btn.disabled = false;
+                btn.innerText = 'Comment';
+
+                if (res.ok) {
+                    showToast('Comment thread posted successfully!');
+                    document.getElementById('input-new-comment').value = '';
+                    // Reload comments
+                    loadComments(selectedVideoId);
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || 'OAuth authorization required to post comments.', 'error');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerText = 'Comment';
+                showToast('Failed to send comment to backend.', 'error');
+            }
+        }
+
+        // Submit nested reply to a comment thread
+        async function submitReply(commentId) {
+            const input = document.getElementById(`reply-input-${commentId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            try {
+                const res = await fetch(`${BACKEND_BASE}/api/youtube/comments/reply`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ parent_id: commentId, text: text })
+                });
+
+                if (res.ok) {
+                    showToast('Reply posted successfully!');
+                    cancelReply(commentId);
+                    // Reload comments list
+                    loadComments(selectedVideoId);
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || 'OAuth authorization required to post replies.', 'error');
+                }
+            } catch (err) {
+                showToast('Failed to post reply.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
